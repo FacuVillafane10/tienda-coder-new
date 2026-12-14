@@ -1,33 +1,115 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CartContext } from './CartContext';
 import { formatearPrecio } from '../utils/formato';
 import { WHATSAPP_POR_DEFECTO, obtenerWhatsApp } from '../utils/config';
+import { useSeo } from '../hooks/useSeo';
 
-const armarMensajePedido = (cart, total) => {
-  const lineas = cart.map((item) => {
+const CLAVE_DATOS = 'paulafoods-datos-cliente';
+
+const DATOS_VACIOS = { nombre: '', entrega: 'envio', direccion: '', cuando: '', notas: '' };
+
+// Se recuerdan nombre, tipo de entrega y dirección para el próximo pedido (no el día ni las notas)
+const leerDatosGuardados = () => {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_DATOS)) || {};
+    return {
+      ...DATOS_VACIOS,
+      nombre: typeof guardado.nombre === 'string' ? guardado.nombre : '',
+      entrega: guardado.entrega === 'retiro' ? 'retiro' : 'envio',
+      direccion: typeof guardado.direccion === 'string' ? guardado.direccion : '',
+    };
+  } catch {
+    return { ...DATOS_VACIOS };
+  }
+};
+
+// Devuelve el primer campo obligatorio que falta, o null si está todo
+const campoFaltante = (datos) => {
+  if (!datos.nombre.trim()) return 'nombre';
+  if (datos.entrega === 'envio' && !datos.direccion.trim()) return 'direccion';
+  if (!datos.cuando.trim()) return 'cuando';
+  return null;
+};
+
+const MENSAJES_FALTANTE = {
+  nombre: 'Completá tu nombre para enviar el pedido.',
+  direccion: 'Completá la dirección de entrega o elegí retirarlo.',
+  cuando: 'Contanos para qué día y horario lo querés.',
+};
+
+const armarMensajePedido = (cart, total, datos) => {
+  const lineas = cart.flatMap((item) => {
     const cantidad = item.quantity || 1;
-    return `• ${cantidad} x ${item.nombre}: ${formatearPrecio((item.precio || 0) * cantidad)}`;
+    const linea = `• ${cantidad} x ${item.nombre}: ${formatearPrecio((item.precio || 0) * cantidad)}`;
+    const nota = (item.nota || '').trim();
+    return nota ? [linea, `   Aclaración: ${nota}`] : [linea];
   });
 
-  return ['¡Hola! Quiero hacer el siguiente pedido:', '', ...lineas, '', `Total: ${formatearPrecio(total)}`].join('\n');
+  const esEnvio = datos.entrega === 'envio';
+  const entrega = esEnvio ? `Envío a ${datos.direccion.trim()}` : 'Lo retiro';
+  const notas = datos.notas.trim();
+
+  return [
+    '¡Hola! Quiero hacer el siguiente pedido:',
+    '',
+    ...lineas,
+    '',
+    `Total: ${formatearPrecio(total)}${esEnvio ? ' (sin el envío)' : ''}`,
+    '',
+    `Nombre: ${datos.nombre.trim()}`,
+    `Entrega: ${entrega}`,
+    `Para cuándo: ${datos.cuando.trim()}`,
+    ...(notas ? [`Notas: ${notas}`] : []),
+  ].join('\n');
 };
 
 const CartWidget = () => {
-  const { cart, removeFromCart, clearCart, updateQuantity, getCartCount, getCartTotal } = useContext(CartContext);
+  const { cart, removeFromCart, clearCart, updateQuantity, updateNota, getCartCount, getCartTotal } =
+    useContext(CartContext);
   // Se busca al abrir el carrito (no al tocar el botón) para que el celular no bloquee la ventana de WhatsApp
   const [numeroWhatsApp, setNumeroWhatsApp] = useState(WHATSAPP_POR_DEFECTO);
+  const [datos, setDatos] = useState(leerDatosGuardados);
+  const [faltante, setFaltante] = useState(null);
+  const refNombre = useRef(null);
+  const refDireccion = useRef(null);
+  const refCuando = useRef(null);
+
+  useSeo('Tu pedido');
 
   useEffect(() => {
     obtenerWhatsApp().then(setNumeroWhatsApp);
   }, []);
 
+  useEffect(() => {
+    try {
+      const { nombre, entrega, direccion } = datos;
+      localStorage.setItem(CLAVE_DATOS, JSON.stringify({ nombre, entrega, direccion }));
+    } catch {
+      // Almacenamiento bloqueado: los datos se completan cada vez
+    }
+  }, [datos]);
+
   const totalItems = getCartCount();
   const total = getCartTotal();
 
-  const enviarPedido = () => {
+  const cambiar = (campo) => (e) => {
+    const valor = e.target.value;
+    setDatos((d) => ({ ...d, [campo]: valor }));
+    if (faltante === campo) setFaltante(null);
+  };
+
+  const enviarPedido = (e) => {
+    e.preventDefault();
     if (cart.length === 0) return;
-    const mensaje = encodeURIComponent(armarMensajePedido(cart, total));
+    const falta = campoFaltante(datos);
+    if (falta) {
+      setFaltante(falta);
+      const refs = { nombre: refNombre, direccion: refDireccion, cuando: refCuando };
+      refs[falta].current?.focus();
+      return;
+    }
+    const mensaje = encodeURIComponent(armarMensajePedido(cart, total, datos));
     window.open(`https://wa.me/${numeroWhatsApp}?text=${mensaje}`, '_blank', 'noopener');
   };
 
@@ -48,6 +130,8 @@ const CartWidget = () => {
     );
   }
 
+  const esEnvio = datos.entrega === 'envio';
+
   return (
     <div className="contenedor seccion">
       <Link to="/#menu" className="volver">
@@ -59,6 +143,7 @@ const CartWidget = () => {
         <ul className="carrito__lista" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
           {cart.map((producto) => {
             const cantidad = producto.quantity || 1;
+            const idNota = `nota-${producto.id}`;
             return (
               <li key={producto.id} className="linea">
                 <img src={producto.foto} alt="" className="linea__foto" />
@@ -90,6 +175,20 @@ const CartWidget = () => {
                     <i className="bi bi-trash3" aria-hidden="true"></i> Quitar
                   </button>
                 </div>
+                <div className="linea__nota">
+                  <label htmlFor={idNota} className="visually-hidden">
+                    Aclaración para {producto.nombre}
+                  </label>
+                  <input
+                    id={idNota}
+                    type="text"
+                    className="form-control form-control-sm"
+                    maxLength={120}
+                    placeholder="Aclaración: variedad, guarnición, sin cebolla…"
+                    value={producto.nota || ''}
+                    onChange={(e) => updateNota(producto.id, e.target.value)}
+                  />
+                </div>
               </li>
             );
           })}
@@ -105,10 +204,116 @@ const CartWidget = () => {
             <span>Total</span>
             <span className="precio">{formatearPrecio(total)}</span>
           </div>
-          <button className="boton boton--whatsapp boton--ancho" onClick={enviarPedido}>
-            <i className="bi bi-whatsapp" aria-hidden="true"></i> Enviar pedido por WhatsApp
-          </button>
-          <p className="resumen__nota">Se abre WhatsApp con tu pedido listo para enviar. Ahí coordinamos la entrega y el pago.</p>
+
+          <form className="entrega" onSubmit={enviarPedido} noValidate>
+            <h3 className="entrega__titulo">Datos para la entrega</h3>
+
+            <div>
+              <label htmlFor="pedido-nombre" className="form-label">Tu nombre</label>
+              <input
+                id="pedido-nombre"
+                ref={refNombre}
+                type="text"
+                className={`form-control ${faltante === 'nombre' ? 'is-invalid' : ''}`}
+                autoComplete="name"
+                maxLength={60}
+                value={datos.nombre}
+                onChange={cambiar('nombre')}
+                required
+              />
+            </div>
+
+            <fieldset className="entrega__opciones">
+              <legend className="form-label">¿Cómo lo recibís?</legend>
+              <div className="form-check form-check-inline">
+                <input
+                  id="entrega-envio"
+                  className="form-check-input"
+                  type="radio"
+                  name="entrega"
+                  value="envio"
+                  checked={esEnvio}
+                  onChange={cambiar('entrega')}
+                />
+                <label className="form-check-label" htmlFor="entrega-envio">Envío</label>
+              </div>
+              <div className="form-check form-check-inline">
+                <input
+                  id="entrega-retiro"
+                  className="form-check-input"
+                  type="radio"
+                  name="entrega"
+                  value="retiro"
+                  checked={!esEnvio}
+                  onChange={cambiar('entrega')}
+                />
+                <label className="form-check-label" htmlFor="entrega-retiro">Lo retiro</label>
+              </div>
+            </fieldset>
+
+            {esEnvio && (
+              <div>
+                <label htmlFor="pedido-direccion" className="form-label">Dirección de entrega</label>
+                <input
+                  id="pedido-direccion"
+                  ref={refDireccion}
+                  type="text"
+                  className={`form-control ${faltante === 'direccion' ? 'is-invalid' : ''}`}
+                  autoComplete="street-address"
+                  maxLength={120}
+                  placeholder="Calle, número, barrio"
+                  value={datos.direccion}
+                  onChange={cambiar('direccion')}
+                  required
+                />
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="pedido-cuando" className="form-label">¿Para qué día y horario?</label>
+              <input
+                id="pedido-cuando"
+                ref={refCuando}
+                type="text"
+                className={`form-control ${faltante === 'cuando' ? 'is-invalid' : ''}`}
+                maxLength={60}
+                placeholder="Ej: martes al mediodía"
+                value={datos.cuando}
+                onChange={cambiar('cuando')}
+                required
+              />
+            </div>
+
+            <div>
+              <label htmlFor="pedido-notas" className="form-label">
+                Notas <span className="entrega__opcional">(opcional)</span>
+              </label>
+              <textarea
+                id="pedido-notas"
+                className="form-control"
+                rows={2}
+                maxLength={300}
+                placeholder="Piso, timbre, algo que tengamos que saber"
+                value={datos.notas}
+                onChange={cambiar('notas')}
+              />
+            </div>
+
+            {faltante && (
+              <div className="aviso aviso--atencion" role="alert">
+                <i className="bi bi-exclamation-circle" aria-hidden="true"></i> {MENSAJES_FALTANTE[faltante]}
+              </div>
+            )}
+
+            <button type="submit" className="boton boton--whatsapp boton--ancho">
+              <i className="bi bi-whatsapp" aria-hidden="true"></i> Enviar pedido por WhatsApp
+            </button>
+          </form>
+
+          <p className="resumen__nota">
+            Se abre WhatsApp con tu pedido listo para enviar. Ahí te confirmamos
+            {esEnvio ? ' el costo del envío, la entrega y el pago.' : ' la entrega y el pago.'}
+          </p>
           <button className="boton boton--fantasma boton--chico" onClick={vaciar}>
             Vaciar carrito
           </button>

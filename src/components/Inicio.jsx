@@ -1,12 +1,16 @@
 import ItemListContainer from './ItemListContainer';
+import InfoPedidos from './InfoPedidos';
+import { useSeo } from '../hooks/useSeo';
 
 const PASOS = [
   { icono: 'bi-hand-index-thumb', titulo: 'Elegí tus comidas', texto: 'Mirá el menú y sumá al carrito lo que tengas ganas de comer.' },
-  { icono: 'bi-bag-check', titulo: 'Armá tu pedido', texto: 'Ajustá las cantidades y revisá el total antes de confirmar.' },
+  { icono: 'bi-bag-check', titulo: 'Armá tu pedido', texto: 'Ajustá las cantidades, aclará variedad o guarnición y completá tus datos de entrega.' },
   { icono: 'bi-whatsapp', titulo: 'Confirmalo por WhatsApp', texto: 'Te llega el pedido armado: lo enviás y coordinamos la entrega.' },
 ];
 
 function Inicio() {
+  useSeo();
+
   return (
     <>
       <section className="portada">
@@ -63,6 +67,8 @@ function Inicio() {
           </ol>
         </div>
       </section>
+
+      <InfoPedidos />
 
       <ItemListContainer />
     </>
