@@ -1,0 +1,89 @@
+/* Aviso "Instalá la app" (ver InstalarApp.jsx) */
+
+.instalar-app {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  color: var(--tinta);
+  box-shadow: var(--sombra-media);
+  animation: subir 0.3s ease-out;
+}
+
+/* Si está la barra del pedido abajo, el aviso queda arriba de ella */
+body:has(.barra-pedido) .instalar-app {
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.instalar-app__icono {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radio-chico);
+  border: 1px solid var(--borde);
+}
+
+.instalar-app__texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--texto-suave);
+}
+
+.instalar-app__texto strong {
+  font-size: 0.95rem;
+  color: var(--tinta);
+}
+
+.instalar-app__texto b {
+  color: var(--tinta);
+}
+
+.instalar-app__boton {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--salvia);
+  color: #fff;
+  font-weight: 700;
+}
+
+.instalar-app__boton:hover {
+  background: var(--salvia-hover);
+}
+
+.instalar-app__cerrar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texto-suave);
+}
+
+.instalar-app__cerrar:hover {
+  background: var(--crema-oscura);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instalar-app {
+    animation: none;
+  }
+}
