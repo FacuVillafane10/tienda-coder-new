@@ -1167,6 +1167,57 @@ img {
   margin-bottom: 28px;
 }
 
+/* ---------- Plato sin precio ---------- */
+
+.tarjeta__sin-precio {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* ---------- Carrito: aclaración por plato y datos de entrega ---------- */
+
+.linea__nota {
+  grid-column: 1 / -1;
+}
+
+.entrega {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--borde);
+}
+
+.entrega__titulo {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.entrega__opciones {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.entrega__opciones legend {
+  float: none;
+  width: auto;
+}
+
+.entrega__opcional {
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+/* ---------- Inicio: antes de pedir ---------- */
+
+.info-pedidos__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
 /* ---------- Formularios (panel) ---------- */
 
 .form-control,

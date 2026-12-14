@@ -5,6 +5,7 @@ import { db } from '../assets/service/firebase';
 import { CartContext } from './CartContext';
 import { CATEGORIAS, nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
+import { useSeo } from '../hooks/useSeo';
 
 const TarjetaCargando = () => (
   <div className="tarjeta" aria-hidden="true">
@@ -21,9 +22,10 @@ const TarjetaCargando = () => (
 function Tarjeta({ comida }) {
   const { addToCart } = useContext(CartContext);
   const [agregado, setAgregado] = useState(false);
+  const conPrecio = tienePrecio(comida);
 
   const agregar = () => {
-    addToCart(comida);
+    if (!addToCart(comida)) return;
     setAgregado(true);
     setTimeout(() => setAgregado(false), 1400);
   };
@@ -40,11 +42,16 @@ function Tarjeta({ comida }) {
         </h3>
         <p className="tarjeta__descripcion">{limpiarDescripcion(comida.descripcion)}</p>
         <div className="tarjeta__pie">
-          {tienePrecio(comida) ? <span className="precio">{formatearPrecio(comida.precio)}</span> : <span />}
+          {conPrecio ? (
+            <span className="precio">{formatearPrecio(comida.precio)}</span>
+          ) : (
+            <span className="tarjeta__sin-precio">Precio a confirmar</span>
+          )}
           <button
             className={`boton boton--chico ${agregado ? 'boton--secundario' : 'boton--primario'}`}
             onClick={agregar}
-            aria-label={`Agregar ${comida.nombre} al carrito`}
+            disabled={!conPrecio}
+            aria-label={conPrecio ? `Agregar ${comida.nombre} al carrito` : `${comida.nombre} todavía no tiene precio`}
           >
             {agregado ? (
               <><i className="bi bi-check-lg" aria-hidden="true"></i> Agregado</>
@@ -91,6 +98,10 @@ function ItemListContainer() {
   }, [categoria]);
 
   const categoriaActual = CATEGORIAS.find((c) => c.clave === categoria);
+  useSeo(
+    categoriaActual?.nombre,
+    categoriaActual ? `${categoriaActual.nombre} caseras en Córdoba: mirá el menú de Paula Foods y pedí por WhatsApp.` : undefined
+  );
 
   return (
     <section id="menu" className="seccion">

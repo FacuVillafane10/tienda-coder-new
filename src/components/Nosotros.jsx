@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useSeo } from '../hooks/useSeo';
 
 const VALORES = [
   { icono: 'bi-house-heart', titulo: 'Casero de verdad', texto: 'Cocinamos como en casa: recetas de siempre, sin atajos.' },
@@ -7,6 +8,8 @@ const VALORES = [
 ];
 
 export default function Nosotros() {
+  useSeo('Sobre nosotros', 'Paula Foods: comida casera en Córdoba, hecha con ingredientes frescos y llevada a tu casa, empresa o trabajo.');
+
   return (
     <div className="contenedor seccion">
       <div className="nosotros">

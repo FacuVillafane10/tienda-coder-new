@@ -6,6 +6,7 @@ import { CartContext } from './CartContext';
 import { nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { obtenerFotos, imagenesParaMostrar } from '../utils/fotos';
+import { useSeo } from '../hooks/useSeo';
 
 // Foto grande con flechas, deslizamiento en el celular y miniaturas abajo
 const Galeria = ({ imagenes, nombre }) => {
@@ -79,6 +80,11 @@ const ItemDetail = () => {
   const [agregado, setAgregado] = useState(0);
   const [imagenes, setImagenes] = useState([]);
 
+  useSeo(
+    producto?.nombre,
+    producto ? `${producto.nombre}: ${limpiarDescripcion(producto.descripcion || '').replace(/[.\s]+$/, '')}. Comida casera en Córdoba, pedí por WhatsApp.` : undefined
+  );
+
   useEffect(() => {
     const obtenerProducto = async () => {
       setEstado('cargando');
@@ -131,10 +137,10 @@ const ItemDetail = () => {
   }
 
   const disponible = estaDisponible(producto);
+  const conPrecio = tienePrecio(producto);
 
   const agregar = () => {
-    if (!disponible) return;
-    addToCart(producto, cantidad);
+    if (!disponible || !addToCart(producto, cantidad)) return;
     setAgregado(cantidad);
     setCantidad(1);
   };
@@ -160,7 +166,14 @@ const ItemDetail = () => {
             </div>
           )}
 
-          {disponible && (
+          {disponible && !conPrecio && (
+            <div className="aviso aviso--atencion">
+              <i className="bi bi-chat-dots" aria-hidden="true"></i> Todavía no tiene precio cargado. Consultanos por
+              WhatsApp.
+            </div>
+          )}
+
+          {disponible && conPrecio && (
             <div className="detalle__compra">
               <div className="cantidad" role="group" aria-label="Cantidad">
                 <button
@@ -178,7 +191,7 @@ const ItemDetail = () => {
               </div>
               <button className="boton boton--primario" onClick={agregar}>
                 <i className="bi bi-bag-plus" aria-hidden="true"></i> Agregar
-                {tienePrecio(producto) && ` · ${formatearPrecio(producto.precio * cantidad)}`}
+                {` · ${formatearPrecio(producto.precio * cantidad)}`}
               </button>
             </div>
           )}

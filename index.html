@@ -3,16 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Paula Foods · Comida casera, hecha con amor</title>
-    <meta name="description" content="Comida casera hecha con ingredientes frescos, directo a tu casa, empresa o trabajo. Elegí del menú y pedí por WhatsApp." />
+    <title>Paula Foods · Comida casera en Córdoba, hecha con amor</title>
+    <meta name="description" content="Viandas y comida casera en Córdoba, hechas con ingredientes frescos. Elegí del menú y pedí por WhatsApp para tu casa, empresa o trabajo." />
+    <link rel="canonical" href="https://paulafoods.netlify.app/" />
     <meta name="theme-color" content="#faf6ef" />
-    <link rel="icon" href="/logoPau.ico" />
+    <link rel="icon" href="/logoPau.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Vista previa al compartir el link (LinkedIn, WhatsApp, Facebook): la imagen necesita la dirección completa -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://paulafoods.netlify.app/" />
     <meta property="og:site_name" content="Paula Foods" />
-    <meta property="og:title" content="Paula Foods · Comida casera, hecha con amor" />
-    <meta property="og:description" content="Comida casera hecha con ingredientes frescos. Elegí tus comidas del menú y pedí por WhatsApp." />
+    <meta property="og:title" content="Paula Foods · Comida casera en Córdoba, hecha con amor" />
+    <meta property="og:description" content="Viandas y comida casera en Córdoba, hechas con ingredientes frescos. Elegí del menú y pedí por WhatsApp." />
     <meta property="og:image" content="https://paulafoods.netlify.app/og-imagen.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -25,6 +27,22 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&display=swap"
     />
+    <!-- Datos del negocio para Google (búsquedas locales) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FoodEstablishment",
+        "name": "Paula Foods",
+        "description": "Viandas y comida casera hecha con ingredientes frescos. Pedidos por WhatsApp.",
+        "url": "https://paulafoods.netlify.app/",
+        "logo": "https://paulafoods.netlify.app/logoPau.jpeg",
+        "image": "https://paulafoods.netlify.app/og-imagen.jpg",
+        "telephone": "+5493512417327",
+        "servesCuisine": "Comida casera",
+        "areaServed": { "@type": "City", "name": "Córdoba, Argentina" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Córdoba", "addressRegion": "Córdoba", "addressCountry": "AR" }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
