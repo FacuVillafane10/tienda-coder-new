@@ -4,7 +4,7 @@ import { useSeo } from '../hooks/useSeo';
 
 const PASOS = [
   { icono: 'bi-hand-index-thumb', titulo: 'Elegí tus comidas', texto: 'Mirá el menú y sumá al carrito lo que tengas ganas de comer.' },
-  { icono: 'bi-bag-check', titulo: 'Armá tu pedido', texto: 'Ajustá las cantidades, aclarás variedad o guarnición y completás tus datos de entrega.' },
+  { icono: 'bi-bag-check', titulo: 'Armá tu pedido', texto: 'Ajustá las cantidades, aclará variedad o guarnición y completá tus datos de entrega.' },
   { icono: 'bi-whatsapp', titulo: 'Confirmalo por WhatsApp', texto: 'Te llega el pedido armado: lo enviás y coordinamos la entrega.' },
 ];
 
