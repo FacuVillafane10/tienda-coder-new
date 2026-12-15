@@ -1,16 +1,23 @@
 import { CATEGORIAS } from '../utils/categorias';
 import { tienePrecio } from '../utils/formato';
+import { clavesDeEtiquetas } from '../utils/etiquetas';
 
 // Deja el producto con exactamente los campos que aceptan las reglas de Firestore.
 // Al guardar así se eliminan campos viejos o mal escritos (por ejemplo "Precio" o "stock").
-export const normalizarProducto = (p) => ({
-  nombre: (p.nombre || '').trim(),
-  descripcion: (p.descripcion || '').trim(),
-  precio: Number(p.precio),
-  categoria: p.categoria,
-  foto: p.foto || '',
-  disponible: p.disponible !== false,
-});
+// Las etiquetas solo se guardan si hay alguna: así las comidas sin etiquetas se siguen
+// guardando aunque todavía no estén publicadas las reglas que aceptan ese campo.
+export const normalizarProducto = (p) => {
+  const etiquetas = clavesDeEtiquetas(p.etiquetas);
+  return {
+    nombre: (p.nombre || '').trim(),
+    descripcion: (p.descripcion || '').trim(),
+    precio: Number(p.precio),
+    categoria: p.categoria,
+    foto: p.foto || '',
+    disponible: p.disponible !== false,
+    ...(etiquetas.length > 0 ? { etiquetas } : {}),
+  };
+};
 
 // Devuelve los problemas de un producto (lista vacía si está bien)
 export const problemasDelProducto = (p) => {
@@ -24,7 +31,10 @@ export const problemasDelProducto = (p) => {
   return problemas;
 };
 
-export const mensajeErrorFirestore = (err) =>
-  err?.code === 'permission-denied'
-    ? 'No tenés permiso para guardar cambios. Cerrá sesión y volvé a entrar con la cuenta de la tienda.'
-    : 'No se pudo guardar. Revisá la conexión y volvé a intentar.';
+export const mensajeErrorFirestore = (err, producto) => {
+  if (err?.code !== 'permission-denied') return 'No se pudo guardar. Revisá la conexión y volvé a intentar.';
+  if (producto && clavesDeEtiquetas(producto.etiquetas).length > 0) {
+    return 'No se pudo guardar con etiquetas. Falta publicar las reglas nuevas de Firestore (Firebase → Firestore Database → Reglas). Sin etiquetas se guarda igual.';
+  }
+  return 'No tenés permiso para guardar cambios. Cerrá sesión y volvé a entrar con la cuenta de la tienda.';
+};

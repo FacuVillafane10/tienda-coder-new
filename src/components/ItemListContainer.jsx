@@ -1,11 +1,27 @@
 import { Link, NavLink, useParams } from 'react-router-dom';
-import { useContext, useEffect, useState } from 'react';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { db } from '../assets/service/firebase';
-import { CartContext } from './CartContext';
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { CartContext, MAX_POR_PLATO } from './CartContext';
 import { CATEGORIAS, nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { useSeo } from '../hooks/useSeo';
+import { obtenerMenu, ordenarMenu, coincideBusqueda, ORDENES } from '../utils/menu';
+import { ETIQUETAS, etiquetasDe } from '../utils/etiquetas';
+
+const Etiquetas = ({ producto }) => {
+  const lista = etiquetasDe(producto);
+  if (lista.length === 0) return null;
+  return (
+    <ul className="etiquetas" aria-label="Etiquetas">
+      {lista.map((e) => (
+        <li key={e.clave} className={`etiqueta etiqueta--${e.clave}`}>
+          <i className={`bi ${e.icono}`} aria-hidden="true"></i> {e.nombre}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+export { Etiquetas };
 
 const TarjetaCargando = () => (
   <div className="tarjeta" aria-hidden="true">
@@ -25,8 +41,7 @@ function Tarjeta({ comida }) {
   const conPrecio = tienePrecio(comida);
 
   const agregar = () => {
-    if (!addToCart(comida)) return;
-    setAgregado(true);
+    setAgregado(addToCart(comida) > 0 ? 'si' : 'tope');
     setTimeout(() => setAgregado(false), 1400);
   };
 
@@ -40,6 +55,7 @@ function Tarjeta({ comida }) {
         <h3 className="tarjeta__nombre">
           <Link to={`/product/${comida.id}`}>{comida.nombre}</Link>
         </h3>
+        <Etiquetas producto={comida} />
         <p className="tarjeta__descripcion">{limpiarDescripcion(comida.descripcion)}</p>
         <div className="tarjeta__pie">
           {conPrecio ? (
@@ -53,9 +69,9 @@ function Tarjeta({ comida }) {
             disabled={!conPrecio}
             aria-label={conPrecio ? `Agregar ${comida.nombre} al carrito` : `${comida.nombre} todavía no tiene precio`}
           >
-            {agregado ? (
-              <><i className="bi bi-check-lg" aria-hidden="true"></i> Agregado</>
-            ) : (
+            {agregado === 'si' && <><i className="bi bi-check-lg" aria-hidden="true"></i> Agregado</>}
+            {agregado === 'tope' && <><i className="bi bi-info-circle" aria-hidden="true"></i> Máximo {MAX_POR_PLATO}</>}
+            {!agregado && (
               <><i className="bi bi-plus-lg" aria-hidden="true"></i> Agregar</>
             )}
           </button>
@@ -67,35 +83,50 @@ function Tarjeta({ comida }) {
 
 function ItemListContainer() {
   const { categoria } = useParams();
-  const [productos, setProductos] = useState([]);
+  const [menu, setMenu] = useState([]);
   const [error, setError] = useState(null);
   const [cargando, setCargando] = useState(true);
+  const [busqueda, setBusqueda] = useState('');
+  const [orden, setOrden] = useState('nombre');
+  const [etiqueta, setEtiqueta] = useState(''); // '' = todas
 
+  // Se descarga todo el menú una vez; categorías, búsqueda y orden se resuelven acá sin volver a Firebase
   useEffect(() => {
-    const obtenerProductos = async () => {
-      setCargando(true);
-      setError(null);
-      try {
-        let consulta = collection(db, 'productos');
-        if (categoria) {
-          consulta = query(consulta, where('categoria', '==', categoria));
-        }
-        const snapshot = await getDocs(consulta);
-        const lista = snapshot.docs
-          .map((doc) => ({ id: doc.id, ...doc.data() }))
-          .filter(estaDisponible) // Las comidas pausadas desde el panel no se muestran
-          .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
-        setProductos(lista);
-      } catch (err) {
+    let vigente = true;
+    setCargando(true);
+    setError(null);
+    obtenerMenu()
+      .then((lista) => vigente && setMenu(lista.filter(estaDisponible))) // Las comidas pausadas no se muestran
+      .catch((err) => {
         console.error('Error obteniendo productos de Firebase: ', err);
-        setError('No pudimos cargar el menú. Revisá tu conexión y volvé a intentar.');
-      } finally {
-        setCargando(false);
-      }
+        if (vigente) setError('No pudimos cargar el menú. Revisá tu conexión y volvé a intentar.');
+      })
+      .finally(() => vigente && setCargando(false));
+    return () => {
+      vigente = false;
     };
-
-    obtenerProductos();
   }, [categoria]);
+
+  const productos = useMemo(
+    () =>
+      ordenarMenu(
+        menu.filter(
+          (p) =>
+            (!categoria || p.categoria === categoria) &&
+            (!etiqueta || etiquetasDe(p).some((e) => e.clave === etiqueta)) &&
+            coincideBusqueda(p, busqueda)
+        ),
+        orden
+      ),
+    [menu, categoria, etiqueta, busqueda, orden]
+  );
+  // Solo se ofrecen las etiquetas que tiene alguna comida del menú
+  const etiquetasEnUso = useMemo(
+    () => ETIQUETAS.filter((e) => menu.some((p) => etiquetasDe(p).some((x) => x.clave === e.clave))),
+    [menu]
+  );
+  const buscando = busqueda.trim() !== '' || etiqueta !== '';
+  const nombreEtiqueta = ETIQUETAS.find((e) => e.clave === etiqueta)?.nombre;
 
   const categoriaActual = CATEGORIAS.find((c) => c.clave === categoria);
   useSeo(
@@ -127,6 +158,49 @@ function ItemListContainer() {
           </nav>
         </div>
 
+        <div className="menu__herramientas" role="search">
+          <div className="buscador">
+            <i className="bi bi-search buscador__icono" aria-hidden="true"></i>
+            <label htmlFor="buscar-comida" className="visually-hidden">Buscar comida</label>
+            <input
+              id="buscar-comida"
+              type="search"
+              className="form-control buscador__campo"
+              placeholder="Buscar: milanesa, pollo, tarta…"
+              maxLength={40}
+              autoComplete="off"
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+            />
+          </div>
+          <label htmlFor="orden-menu" className="visually-hidden">Ordenar por</label>
+          <select
+            id="orden-menu"
+            className="form-select menu__orden"
+            value={orden}
+            onChange={(e) => setOrden(e.target.value)}
+          >
+            {ORDENES.map((o) => (
+              <option key={o.clave} value={o.clave}>{o.nombre}</option>
+            ))}
+          </select>
+          {etiquetasEnUso.length > 0 && (
+            <div className="filtros filtros--etiquetas" role="group" aria-label="Filtrar por etiqueta">
+              {etiquetasEnUso.map((e) => (
+                <button
+                  key={e.clave}
+                  type="button"
+                  className={`filtro filtro--chico ${etiqueta === e.clave ? 'filtro--activo' : ''}`}
+                  aria-pressed={etiqueta === e.clave}
+                  onClick={() => setEtiqueta((actual) => (actual === e.clave ? '' : e.clave))}
+                >
+                  <i className={`bi ${e.icono}`} aria-hidden="true"></i> {e.nombre}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
         {error && (
           <div className="vacio">
             <div className="vacio__icono"><i className="bi bi-wifi-off" aria-hidden="true"></i></div>
@@ -144,8 +218,31 @@ function ItemListContainer() {
 
         {!cargando && !error && productos.length === 0 && (
           <div className="vacio">
-            <div className="vacio__icono"><i className="bi bi-basket" aria-hidden="true"></i></div>
-            <p>Por ahora no hay comidas en esta categoría.</p>
+            <div className="vacio__icono">
+              <i className={`bi ${buscando ? 'bi-search' : 'bi-basket'}`} aria-hidden="true"></i>
+            </div>
+            {buscando ? (
+              <>
+                <p>
+                  No encontramos comidas
+                  {busqueda.trim() ? <> con &ldquo;{busqueda.trim()}&rdquo;</> : ''}
+                  {nombreEtiqueta ? ` con la etiqueta ${nombreEtiqueta}` : ''}
+                  {categoriaActual ? ` en ${categoriaActual.nombre}` : ''}.
+                </p>
+                <button
+                  type="button"
+                  className="boton boton--secundario boton--chico"
+                  onClick={() => {
+                    setBusqueda('');
+                    setEtiqueta('');
+                  }}
+                >
+                  Borrar filtros
+                </button>
+              </>
+            ) : (
+              <p>Por ahora no hay comidas en esta categoría.</p>
+            )}
           </div>
         )}
       </div>

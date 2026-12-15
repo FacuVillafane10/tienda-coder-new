@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { collection, doc, getDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../assets/service/firebase';
+import { olvidarMenu } from '../utils/menu';
 import { CATEGORIAS } from '../utils/categorias';
+import { ETIQUETAS, clavesDeEtiquetas } from '../utils/etiquetas';
 import { MAX_FOTOS, fotosRef, obtenerFotos } from '../utils/fotos';
 import { comprimirImagen } from './comprimirImagen';
 import { normalizarProducto, problemasDelProducto, mensajeErrorFirestore } from './productos';
 
-const VACIO = { nombre: '', descripcion: '', precio: '', categoria: '', foto: '', disponible: true };
+const VACIO = { nombre: '', descripcion: '', precio: '', categoria: '', foto: '', disponible: true, etiquetas: [] };
 
 let contadorClaves = 0;
 const nuevaClave = () => `f${Date.now()}-${contadorClaves++}`;
@@ -50,6 +52,7 @@ const ProductoForm = () => {
           // Algunos productos viejos tienen el precio cargado como "Precio"
           precio: datos.precio ?? datos.Precio ?? '',
           disponible: datos.disponible !== false,
+          etiquetas: clavesDeEtiquetas(datos.etiquetas),
         });
       } catch {
         setErrores(['No se pudo cargar la comida.']);
@@ -63,6 +66,13 @@ const ProductoForm = () => {
   const cambiar = (campo) => (e) => {
     const valor = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setProducto((p) => ({ ...p, [campo]: valor }));
+  };
+
+  const alternarEtiqueta = (clave) => {
+    setProducto((p) => ({
+      ...p,
+      etiquetas: p.etiquetas.includes(clave) ? p.etiquetas.filter((c) => c !== clave) : [...p.etiquetas, clave],
+    }));
   };
 
   const agregarFotos = async (e) => {
@@ -140,9 +150,10 @@ const ProductoForm = () => {
         }
       });
       await lote.commit();
+      olvidarMenu(); // la tienda muestra el cambio sin esperar
       navigate('/admin');
     } catch (err) {
-      setErrores([mensajeErrorFirestore(err)]);
+      setErrores([mensajeErrorFirestore(err, producto)]);
       setGuardando(false);
     }
   };
@@ -259,6 +270,24 @@ const ProductoForm = () => {
           </small>
         )}
       </div>
+
+      <fieldset className="mb-3">
+        <legend className="form-label">Etiquetas <span className="text-muted fw-normal">(opcional)</span></legend>
+        {ETIQUETAS.map((e) => (
+          <div className="form-check form-check-inline" key={e.clave}>
+            <input
+              className="form-check-input"
+              type="checkbox"
+              id={`etiqueta-${e.clave}`}
+              checked={producto.etiquetas.includes(e.clave)}
+              onChange={() => alternarEtiqueta(e.clave)}
+            />
+            <label className="form-check-label" htmlFor={`etiqueta-${e.clave}`}>
+              <i className={`bi ${e.icono}`} aria-hidden="true"></i> {e.nombre}
+            </label>
+          </div>
+        ))}
+      </fieldset>
 
       <div className="form-check form-switch mb-3">
         <input

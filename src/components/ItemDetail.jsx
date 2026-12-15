@@ -2,11 +2,12 @@ import { useParams, Link } from 'react-router-dom';
 import { useContext, useState, useEffect } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../assets/service/firebase';
-import { CartContext } from './CartContext';
+import { CartContext, MAX_POR_PLATO } from './CartContext';
 import { nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { obtenerFotos, imagenesParaMostrar } from '../utils/fotos';
 import { useSeo } from '../hooks/useSeo';
+import { Etiquetas } from './ItemListContainer';
 
 // Foto grande con flechas, deslizamiento en el celular y miniaturas abajo
 const Galeria = ({ imagenes, nombre }) => {
@@ -72,7 +73,7 @@ const Galeria = ({ imagenes, nombre }) => {
 
 const ItemDetail = () => {
   const { id } = useParams();
-  const { addToCart } = useContext(CartContext);
+  const { addToCart, cantidadEnCarrito } = useContext(CartContext);
 
   const [producto, setProducto] = useState(null);
   const [cantidad, setCantidad] = useState(1);
@@ -139,9 +140,14 @@ const ItemDetail = () => {
   const disponible = estaDisponible(producto);
   const conPrecio = tienePrecio(producto);
 
+  // Lo que todavía se puede sumar de este plato sin pasar el tope
+  const lugar = MAX_POR_PLATO - cantidadEnCarrito(producto.id);
+
   const agregar = () => {
-    if (!disponible || !addToCart(producto, cantidad)) return;
-    setAgregado(cantidad);
+    if (!disponible) return;
+    const agregadas = addToCart(producto, Math.min(cantidad, lugar));
+    if (!agregadas) return;
+    setAgregado(agregadas);
     setCantidad(1);
   };
 
@@ -157,6 +163,7 @@ const ItemDetail = () => {
         <div className="detalle__info">
           {producto.categoria && <span className="etiqueta-seccion">{nombreCategoria(producto.categoria)}</span>}
           <h1 className="detalle__titulo">{producto.nombre}</h1>
+          <Etiquetas producto={producto} />
           {tienePrecio(producto) && <span className="precio detalle__precio">{formatearPrecio(producto.precio)}</span>}
           {producto.descripcion && <p className="detalle__descripcion">{limpiarDescripcion(producto.descripcion)}</p>}
 
@@ -185,14 +192,26 @@ const ItemDetail = () => {
                   <i className="bi bi-dash-lg" aria-hidden="true"></i>
                 </button>
                 <span className="cantidad__valor" aria-live="polite">{cantidad}</span>
-                <button className="boton-icono" onClick={() => setCantidad((c) => c + 1)} aria-label="Sumar uno">
+                <button
+                  className="boton-icono"
+                  onClick={() => setCantidad((c) => Math.min(Math.max(lugar, 1), c + 1))}
+                  disabled={cantidad >= lugar}
+                  aria-label="Sumar uno"
+                >
                   <i className="bi bi-plus-lg" aria-hidden="true"></i>
                 </button>
               </div>
-              <button className="boton boton--primario" onClick={agregar}>
+              <button className="boton boton--primario" onClick={agregar} disabled={lugar <= 0}>
                 <i className="bi bi-bag-plus" aria-hidden="true"></i> Agregar
                 {` · ${formatearPrecio(producto.precio * cantidad)}`}
               </button>
+            </div>
+          )}
+
+          {disponible && conPrecio && lugar <= 0 && (
+            <div className="aviso aviso--atencion">
+              <i className="bi bi-info-circle" aria-hidden="true"></i> Ya tenés {MAX_POR_PLATO} en el carrito, el máximo por
+              plato. Para más, consultanos por WhatsApp.
             </div>
           )}
 

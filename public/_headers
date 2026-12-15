@@ -1,0 +1,18 @@
+# Encabezados de seguridad que Netlify agrega a todas las páginas del sitio.
+#
+# - X-Frame-Options y frame-ancestors: nadie puede mostrar el sitio (ni el panel /admin)
+#   dentro de otra página para engañar a quien lo usa.
+# - Content-Security-Policy: el navegador solo carga código del propio sitio, estilos y
+#   fuentes de Google Fonts, y solo se conecta con Firebase (*.googleapis.com).
+#   Las fotos del menú son "data:" porque se guardan dentro de Firestore.
+#   Si se suma otro servicio (por ejemplo Mercado Pago o Google Analytics), hay que
+#   agregar su dominio acá o el navegador lo va a bloquear.
+# - Referrer-Policy: a otros sitios solo se les manda el dominio, no la página exacta.
+# - Permissions-Policy: el sitio no usa cámara, micrófono ni ubicación.
+
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com; frame-src https://tienda-coder-app.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
