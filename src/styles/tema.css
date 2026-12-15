@@ -565,26 +565,28 @@ img {
   pointer-events: none;
 }
 
-.buscador__campo,
-.menu__orden {
+/* Con el contenedor adelante para ganarle a la regla general de .form-control de más abajo */
+.menu__herramientas .buscador__campo,
+.menu__herramientas .menu__orden {
   border-radius: 999px;
   border: 1.5px solid var(--borde);
   background-color: var(--superficie);
   min-height: 44px;
 }
 
-.buscador__campo {
+.menu__herramientas .buscador__campo {
   padding-left: 42px;
 }
 
-.menu__orden {
+.menu__herramientas .menu__orden {
   flex: 0 1 190px;
+  padding-right: 36px;
   font-weight: 600;
   color: var(--texto-suave);
 }
 
-.buscador__campo:focus,
-.menu__orden:focus {
+.menu__herramientas .buscador__campo:focus,
+.menu__herramientas .menu__orden:focus {
   border-color: var(--salvia);
   box-shadow: 0 0 0 3px rgba(94, 127, 81, 0.18);
 }
