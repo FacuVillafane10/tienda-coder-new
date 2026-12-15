@@ -1,5 +1,6 @@
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../assets/service/firebase';
+import { etiquetasDe } from './etiquetas';
 
 // El menú se descarga una vez y se reutiliza al cambiar de categoría o al buscar:
 // antes cada categoría volvía a pedir todas las comidas (con sus fotos) a Firebase.
@@ -57,6 +58,7 @@ export const ordenarMenu = (lista, orden) => {
 export const coincideBusqueda = (producto, busqueda) => {
   const palabras = normalizarTexto(busqueda).split(/\s+/).filter(Boolean);
   if (palabras.length === 0) return true;
-  const texto = normalizarTexto(`${producto.nombre || ''} ${producto.descripcion || ''}`);
+  const nombresEtiquetas = etiquetasDe(producto).map((e) => e.nombre).join(' ');
+  const texto = normalizarTexto(`${producto.nombre || ''} ${producto.descripcion || ''} ${nombresEtiquetas}`);
   return palabras.every((palabra) => texto.includes(palabra));
 };

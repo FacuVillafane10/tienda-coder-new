@@ -7,6 +7,7 @@ import { nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { obtenerFotos, imagenesParaMostrar } from '../utils/fotos';
 import { useSeo } from '../hooks/useSeo';
+import { Etiquetas } from './ItemListContainer';
 
 // Foto grande con flechas, deslizamiento en el celular y miniaturas abajo
 const Galeria = ({ imagenes, nombre }) => {
@@ -162,6 +163,7 @@ const ItemDetail = () => {
         <div className="detalle__info">
           {producto.categoria && <span className="etiqueta-seccion">{nombreCategoria(producto.categoria)}</span>}
           <h1 className="detalle__titulo">{producto.nombre}</h1>
+          <Etiquetas producto={producto} />
           {tienePrecio(producto) && <span className="precio detalle__precio">{formatearPrecio(producto.precio)}</span>}
           {producto.descripcion && <p className="detalle__descripcion">{limpiarDescripcion(producto.descripcion)}</p>}
 

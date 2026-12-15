@@ -101,7 +101,7 @@ const Panel = () => {
       olvidarMenu(); // la tienda muestra el cambio sin esperar
       setProductos((lista) => lista.map((p) => (p.id === producto.id ? { id: p.id, ...actualizado } : p)));
     } catch (err) {
-      setError(mensajeErrorFirestore(err));
+      setError(mensajeErrorFirestore(err, actualizado));
     }
   };
 

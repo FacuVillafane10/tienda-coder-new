@@ -5,6 +5,23 @@ import { CATEGORIAS, nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { useSeo } from '../hooks/useSeo';
 import { obtenerMenu, ordenarMenu, coincideBusqueda, ORDENES } from '../utils/menu';
+import { ETIQUETAS, etiquetasDe } from '../utils/etiquetas';
+
+const Etiquetas = ({ producto }) => {
+  const lista = etiquetasDe(producto);
+  if (lista.length === 0) return null;
+  return (
+    <ul className="etiquetas" aria-label="Etiquetas">
+      {lista.map((e) => (
+        <li key={e.clave} className={`etiqueta etiqueta--${e.clave}`}>
+          <i className={`bi ${e.icono}`} aria-hidden="true"></i> {e.nombre}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+export { Etiquetas };
 
 const TarjetaCargando = () => (
   <div className="tarjeta" aria-hidden="true">
@@ -38,6 +55,7 @@ function Tarjeta({ comida }) {
         <h3 className="tarjeta__nombre">
           <Link to={`/product/${comida.id}`}>{comida.nombre}</Link>
         </h3>
+        <Etiquetas producto={comida} />
         <p className="tarjeta__descripcion">{limpiarDescripcion(comida.descripcion)}</p>
         <div className="tarjeta__pie">
           {conPrecio ? (
@@ -70,6 +88,7 @@ function ItemListContainer() {
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('nombre');
+  const [etiqueta, setEtiqueta] = useState(''); // '' = todas
 
   // Se descarga todo el menú una vez; categorías, búsqueda y orden se resuelven acá sin volver a Firebase
   useEffect(() => {
@@ -91,12 +110,23 @@ function ItemListContainer() {
   const productos = useMemo(
     () =>
       ordenarMenu(
-        menu.filter((p) => (!categoria || p.categoria === categoria) && coincideBusqueda(p, busqueda)),
+        menu.filter(
+          (p) =>
+            (!categoria || p.categoria === categoria) &&
+            (!etiqueta || etiquetasDe(p).some((e) => e.clave === etiqueta)) &&
+            coincideBusqueda(p, busqueda)
+        ),
         orden
       ),
-    [menu, categoria, busqueda, orden]
+    [menu, categoria, etiqueta, busqueda, orden]
   );
-  const buscando = busqueda.trim() !== '';
+  // Solo se ofrecen las etiquetas que tiene alguna comida del menú
+  const etiquetasEnUso = useMemo(
+    () => ETIQUETAS.filter((e) => menu.some((p) => etiquetasDe(p).some((x) => x.clave === e.clave))),
+    [menu]
+  );
+  const buscando = busqueda.trim() !== '' || etiqueta !== '';
+  const nombreEtiqueta = ETIQUETAS.find((e) => e.clave === etiqueta)?.nombre;
 
   const categoriaActual = CATEGORIAS.find((c) => c.clave === categoria);
   useSeo(
@@ -154,6 +184,21 @@ function ItemListContainer() {
               <option key={o.clave} value={o.clave}>{o.nombre}</option>
             ))}
           </select>
+          {etiquetasEnUso.length > 0 && (
+            <div className="filtros filtros--etiquetas" role="group" aria-label="Filtrar por etiqueta">
+              {etiquetasEnUso.map((e) => (
+                <button
+                  key={e.clave}
+                  type="button"
+                  className={`filtro filtro--chico ${etiqueta === e.clave ? 'filtro--activo' : ''}`}
+                  aria-pressed={etiqueta === e.clave}
+                  onClick={() => setEtiqueta((actual) => (actual === e.clave ? '' : e.clave))}
+                >
+                  <i className={`bi ${e.icono}`} aria-hidden="true"></i> {e.nombre}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {error && (
@@ -178,9 +223,21 @@ function ItemListContainer() {
             </div>
             {buscando ? (
               <>
-                <p>No encontramos comidas con &ldquo;{busqueda.trim()}&rdquo;{categoriaActual ? ` en ${categoriaActual.nombre}` : ''}.</p>
-                <button type="button" className="boton boton--secundario boton--chico" onClick={() => setBusqueda('')}>
-                  Borrar búsqueda
+                <p>
+                  No encontramos comidas
+                  {busqueda.trim() ? <> con &ldquo;{busqueda.trim()}&rdquo;</> : ''}
+                  {nombreEtiqueta ? ` con la etiqueta ${nombreEtiqueta}` : ''}
+                  {categoriaActual ? ` en ${categoriaActual.nombre}` : ''}.
+                </p>
+                <button
+                  type="button"
+                  className="boton boton--secundario boton--chico"
+                  onClick={() => {
+                    setBusqueda('');
+                    setEtiqueta('');
+                  }}
+                >
+                  Borrar filtros
                 </button>
               </>
             ) : (
