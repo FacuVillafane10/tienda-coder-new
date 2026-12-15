@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { collection, doc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
 import { fotosRef, obtenerFotos } from '../utils/fotos';
 import { db } from '../assets/service/firebase';
+import { olvidarMenu } from '../utils/menu';
 import { CATEGORIAS, nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, estaDisponible } from '../utils/formato';
 import { configRef, obtenerWhatsApp } from '../utils/config';
@@ -97,6 +98,7 @@ const Panel = () => {
     const actualizado = normalizarProducto({ ...producto, disponible: !estaDisponible(producto) });
     try {
       await setDoc(doc(db, 'productos', producto.id), actualizado);
+      olvidarMenu(); // la tienda muestra el cambio sin esperar
       setProductos((lista) => lista.map((p) => (p.id === producto.id ? { id: p.id, ...actualizado } : p)));
     } catch (err) {
       setError(mensajeErrorFirestore(err));
@@ -115,6 +117,7 @@ const Panel = () => {
       galeria.forEach((f) => lote.delete(doc(fotosRef(producto.id), f.id)));
       lote.delete(doc(db, 'productos', producto.id));
       await lote.commit();
+      olvidarMenu(); // la tienda muestra el cambio sin esperar
       setProductos((lista) => lista.filter((p) => p.id !== producto.id));
     } catch (err) {
       setError(mensajeErrorFirestore(err));

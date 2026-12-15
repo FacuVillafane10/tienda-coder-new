@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { collection, doc, getDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../assets/service/firebase';
+import { olvidarMenu } from '../utils/menu';
 import { CATEGORIAS } from '../utils/categorias';
 import { MAX_FOTOS, fotosRef, obtenerFotos } from '../utils/fotos';
 import { comprimirImagen } from './comprimirImagen';
@@ -140,6 +141,7 @@ const ProductoForm = () => {
         }
       });
       await lote.commit();
+      olvidarMenu(); // la tienda muestra el cambio sin esperar
       navigate('/admin');
     } catch (err) {
       setErrores([mensajeErrorFirestore(err)]);

@@ -543,6 +543,52 @@ img {
   color: #fff;
 }
 
+/* Buscador y orden del menú */
+.menu__herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -12px 0 24px;
+}
+
+.buscador {
+  position: relative;
+  flex: 1 1 240px;
+}
+
+.buscador__icono {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+
+.buscador__campo,
+.menu__orden {
+  border-radius: 999px;
+  border: 1.5px solid var(--borde);
+  background-color: var(--superficie);
+  min-height: 44px;
+}
+
+.buscador__campo {
+  padding-left: 42px;
+}
+
+.menu__orden {
+  flex: 0 1 190px;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.buscador__campo:focus,
+.menu__orden:focus {
+  border-color: var(--salvia);
+  box-shadow: 0 0 0 3px rgba(94, 127, 81, 0.18);
+}
+
 .grilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -898,6 +944,34 @@ img {
   height: 96px;
   object-fit: cover;
   border-radius: var(--radio-chico);
+}
+
+/* Mientras llega la foto desde Firebase (ya no se guarda en el navegador) */
+.linea__foto--vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--crema-oscura);
+  color: var(--salvia-logo);
+  font-size: 1.6rem;
+}
+
+.linea__tope {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--terracota);
+}
+
+.carrito__cambios {
+  align-items: flex-start;
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.carrito__cambios ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
 }
 
 .linea__datos {
