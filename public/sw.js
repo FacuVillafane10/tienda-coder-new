@@ -3,7 +3,7 @@
    El menú, los precios y las fotos vienen de Firebase (otro dominio): este archivo
    no los toca, así que siempre se ven actualizados. */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `paula-foods-${VERSION}`;
 const PAGINA = '/';
 
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Firebase, Google Fonts, WhatsApp y cualquier otro dominio: sin intervenir
+  // Firebase, WhatsApp y cualquier otro dominio: sin intervenir
   if (url.origin !== self.location.origin) return;
 
   // Páginas: primero la red (siempre la última versión del sitio);

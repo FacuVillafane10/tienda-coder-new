@@ -1,4 +1,4 @@
-import { collection, getDocs } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore/lite';
 import { db } from '../assets/service/firebase';
 import { etiquetasDe } from './etiquetas';
 
@@ -6,18 +6,29 @@ import { etiquetasDe } from './etiquetas';
 // antes cada categoría volvía a pedir todas las comidas (con sus fotos) a Firebase.
 // Se vuelve a pedir si pasaron más de 5 minutos, por si Paula cambió algo.
 const VIGENCIA_MS = 5 * 60 * 1000;
-let guardado = null; // { cuando, promesa }
+let guardado = null; // { cuando, promesa, lista (cuando ya llegó) }
+
+const vigente = () => guardado !== null && Date.now() - guardado.cuando < VIGENCIA_MS;
+
+// El menú si ya está descargado, o null. Permite dibujar al instante, sin pasar por "cargando"
+export const menuDescargado = () => (vigente() ? guardado.lista : null);
 
 export const obtenerMenu = () => {
-  if (guardado && Date.now() - guardado.cuando < VIGENCIA_MS) return guardado.promesa;
+  if (vigente()) return guardado.promesa;
 
   const promesa = getDocs(collection(db, 'productos')).then((snapshot) =>
     snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
   );
-  guardado = { cuando: Date.now(), promesa };
-  promesa.catch(() => {
-    guardado = null; // si falló, el próximo intento vuelve a pedirlo
-  });
+  const pedido = { cuando: Date.now(), promesa, lista: null };
+  guardado = pedido;
+  promesa.then(
+    (lista) => {
+      pedido.lista = lista;
+    },
+    () => {
+      if (guardado === pedido) guardado = null; // si falló, el próximo intento vuelve a pedirlo
+    }
+  );
   return promesa;
 };
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { collection, doc, getDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDoc, writeBatch } from 'firebase/firestore/lite';
 import { db } from '../assets/service/firebase';
 import { olvidarMenu } from '../utils/menu';
 import { CATEGORIAS } from '../utils/categorias';

@@ -1,10 +1,12 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore/lite';
 import { db } from '../assets/service/firebase';
 import { CartContext, MAX_POR_PLATO } from './CartContext';
+import Foto from './Foto';
 import { formatearPrecio } from '../utils/formato';
 import { WHATSAPP_POR_DEFECTO, obtenerWhatsApp } from '../utils/config';
+import { menuDescargado } from '../utils/menu';
 import { useSeo } from '../hooks/useSeo';
 
 const CLAVE_DATOS = 'paulafoods-datos-cliente';
@@ -82,6 +84,8 @@ const leerPlatosActuales = async (ids) => {
   return { actuales, incompleto };
 };
 
+const fotosPorId = (platos) => Object.fromEntries(platos.filter((p) => p?.foto).map((p) => [p.id, p.foto]));
+
 const textoCambio = (cambio) =>
   cambio.tipo === 'quitado'
     ? `Sacamos "${cambio.nombre}" del carrito porque ya no está disponible.`
@@ -109,7 +113,7 @@ const CartWidget = () => {
   // También se traen las fotos, que no se guardan en el navegador por su peso.
   const [verificacion, setVerificacion] = useState(cart.length > 0 ? 'verificando' : 'listo'); // verificando | listo | error
   const [cambios, setCambios] = useState([]);
-  const [fotos, setFotos] = useState({});
+  const [fotos, setFotos] = useState(() => fotosPorId(menuDescargado() || []));
   // Se busca al abrir el carrito (no al tocar el botón) para que el celular no bloquee la ventana de WhatsApp
   const [numeroWhatsApp, setNumeroWhatsApp] = useState(WHATSAPP_POR_DEFECTO);
   const [datos, setDatos] = useState(leerDatosGuardados);
@@ -132,9 +136,7 @@ const CartWidget = () => {
     leerPlatosActuales(ids)
       .then(({ actuales, incompleto }) => {
         if (!vigente) return;
-        setFotos(
-          Object.fromEntries(Object.values(actuales).filter((p) => p?.foto).map((p) => [p.id, p.foto]))
-        );
+        setFotos((previas) => ({ ...previas, ...fotosPorId(Object.values(actuales)) }));
         setCambios(sincronizarCarrito(actuales));
         setVerificacion(incompleto ? 'error' : 'listo');
       })
@@ -215,7 +217,7 @@ const CartWidget = () => {
             return (
               <li key={producto.id} className="linea">
                 {fotos[producto.id] ? (
-                  <img src={fotos[producto.id]} alt="" className="linea__foto" />
+                  <Foto src={fotos[producto.id]} sizes="96px" className="linea__foto" />
                 ) : (
                   <div className="linea__foto linea__foto--vacia" aria-hidden="true">
                     <i className="bi bi-egg-fried"></i>

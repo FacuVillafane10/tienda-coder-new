@@ -12,7 +12,7 @@ function NavBar() {
     <header className="barra">
       <div className="contenedor barra__interior">
         <Link to="/" className="barra__marca" aria-label="Paula Foods, ir al inicio">
-          <img src="/logoPau.jpeg" alt="" className="barra__logo" />
+          <img src="/fotos/logoPau-156.webp" alt="" className="barra__logo" />
           <span className="barra__nombre">Paula Foods</span>
         </Link>
 

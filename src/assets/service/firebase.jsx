@@ -1,6 +1,8 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+// Versión "lite": lee y escribe igual, pero pesa mucho menos porque no trae la sincronización
+// en tiempo real, que el sitio no usa. No mezclar con imports de "firebase/firestore".
+import { getFirestore } from "firebase/firestore/lite";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 

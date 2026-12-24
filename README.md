@@ -58,8 +58,8 @@ La protección no depende de esconder la página. La dan **Firebase Authenticati
 
 - **React 18** con **Vite** y TypeScript configurado
 - **React Router** para la navegación
-- **Firebase**: Firestore como base de datos y Authentication para el panel
-- Diseño propio en CSS (`src/styles/tema.css`) con tipografías Fraunces y DM Sans; Bootstrap solo para formularios del panel y Bootstrap Icons
+- **Firebase**: Firestore (SDK `firestore/lite`) como base de datos y Authentication para el panel
+- Diseño propio en CSS (`src/styles/tema.css`) con tipografías Fraunces y DM Sans servidas desde el propio sitio; de Bootstrap se compila solo lo que se usa (`src/styles/bootstrap-tienda.scss` y `src/admin/bootstrap-panel.scss`) y de Bootstrap Icons, solo los íconos que aparecen en el código (`npm run iconos`, corre solo antes de `dev` y `build`)
 
 ## Cómo correrlo
 

@@ -1,0 +1,13 @@
+// Solo las partes de Bootstrap que usa la tienda. Lo que usa únicamente el panel está en
+// src/admin/bootstrap-panel.scss. Si se usa un componente nuevo de Bootstrap, sumar su archivo acá.
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/helpers/visually-hidden';
