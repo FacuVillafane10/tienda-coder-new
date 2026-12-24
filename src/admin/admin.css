@@ -251,3 +251,7 @@
     flex-wrap: wrap;
   }
 }
+
+.alert {
+  border-radius: var(--radio-chico);
+}

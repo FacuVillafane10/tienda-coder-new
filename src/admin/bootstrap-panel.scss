@@ -1,0 +1,13 @@
+// Partes de Bootstrap que usa solo el panel: no las descargan los clientes de la tienda
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/badge';
+@import 'bootstrap/scss/helpers/color-bg';
+@import 'bootstrap/scss/helpers/text-truncation';
+@import 'bootstrap/scss/utilities/api';

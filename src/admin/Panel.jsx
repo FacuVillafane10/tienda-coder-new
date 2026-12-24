@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { collection, doc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocs, setDoc, writeBatch } from 'firebase/firestore/lite';
 import { fotosRef, obtenerFotos } from '../utils/fotos';
 import { db } from '../assets/service/firebase';
 import { olvidarMenu } from '../utils/menu';
 import { CATEGORIAS, nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, estaDisponible } from '../utils/formato';
-import { configRef, obtenerWhatsApp } from '../utils/config';
+import { configRef, obtenerWhatsApp, olvidarWhatsApp } from '../utils/config';
 import { normalizarProducto, problemasDelProducto, mensajeErrorFirestore } from './productos';
 
 const ordenCategoria = (clave) => {
@@ -37,6 +37,7 @@ const ConfigWhatsApp = () => {
     }
     try {
       await setDoc(configRef(), { whatsapp: limpio });
+      olvidarWhatsApp(); // la tienda usa el número nuevo sin esperar
       setNumero(limpio);
       setEstado({ tipo: 'success', texto: 'Número guardado. Los pedidos llegan a este WhatsApp.' });
     } catch (err) {

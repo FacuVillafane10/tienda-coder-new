@@ -1,3 +1,4 @@
+import Foto from './Foto';
 import ItemListContainer from './ItemListContainer';
 import InfoPedidos from './InfoPedidos';
 import { useSeo } from '../hooks/useSeo';
@@ -7,6 +8,9 @@ const PASOS = [
   { icono: 'bi-bag-check', titulo: 'Armá tu pedido', texto: 'Ajustá las cantidades, aclará variedad o guarnición y completá tus datos de entrega.' },
   { icono: 'bi-whatsapp', titulo: 'Confirmalo por WhatsApp', texto: 'Te llega el pedido armado: lo enviás y coordinamos la entrega.' },
 ];
+
+// Cada foto del collage ocupa la mitad de su columna
+const ANCHO_COLLAGE = '(max-width: 900px) 50vw, 280px';
 
 function Inicio() {
   useSeo();
@@ -37,9 +41,9 @@ function Inicio() {
           </div>
 
           <div className="portada__collage" aria-hidden="true">
-            <img src="/puchero.jpeg" alt="" className="portada__foto portada__foto--alta" />
-            <img src="/tartitasVerdura.jpeg" alt="" className="portada__foto" />
-            <img src="/polloGrillado.jpeg" alt="" className="portada__foto" />
+            <Foto src="/puchero.jpeg" sizes={ANCHO_COLLAGE} fetchPriority="high" className="portada__foto portada__foto--alta" />
+            <Foto src="/tartitasVerdura.jpeg" sizes={ANCHO_COLLAGE} className="portada__foto" />
+            <Foto src="/polloGrillado.jpeg" sizes={ANCHO_COLLAGE} className="portada__foto" />
           </div>
         </div>
       </section>

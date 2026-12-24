@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from './auth';
 import Login from './Login';
+import './bootstrap-panel.scss';
 import './admin.css';
 
 // Envuelve todas las rutas /admin: sin sesión muestra el login.

@@ -1,10 +1,11 @@
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { CartContext, MAX_POR_PLATO } from './CartContext';
+import Foto from './Foto';
 import { CATEGORIAS, nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { useSeo } from '../hooks/useSeo';
-import { obtenerMenu, ordenarMenu, coincideBusqueda, ORDENES } from '../utils/menu';
+import { obtenerMenu, menuDescargado, ordenarMenu, coincideBusqueda, ORDENES } from '../utils/menu';
 import { ETIQUETAS, etiquetasDe } from '../utils/etiquetas';
 
 const Etiquetas = ({ producto }) => {
@@ -48,7 +49,12 @@ function Tarjeta({ comida }) {
   return (
     <article className="tarjeta">
       <Link to={`/product/${comida.id}`} className="tarjeta__foto-link" tabIndex={-1} aria-hidden="true">
-        <img src={comida.foto} alt="" className="tarjeta__foto" loading="lazy" />
+        <Foto
+          src={comida.foto}
+          sizes="(max-width: 640px) 100vw, 300px"
+          className="tarjeta__foto"
+          loading="lazy"
+        />
         {comida.categoria && <span className="tarjeta__categoria">{nombreCategoria(comida.categoria)}</span>}
       </Link>
       <div className="tarjeta__cuerpo">
@@ -83,9 +89,9 @@ function Tarjeta({ comida }) {
 
 function ItemListContainer() {
   const { categoria } = useParams();
-  const [menu, setMenu] = useState([]);
+  const [menu, setMenu] = useState(() => (menuDescargado() || []).filter(estaDisponible));
   const [error, setError] = useState(null);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(() => menuDescargado() === null);
   const [busqueda, setBusqueda] = useState('');
   const [orden, setOrden] = useState('nombre');
   const [etiqueta, setEtiqueta] = useState(''); // '' = todas
@@ -93,7 +99,8 @@ function ItemListContainer() {
   // Se descarga todo el menú una vez; categorías, búsqueda y orden se resuelven acá sin volver a Firebase
   useEffect(() => {
     let vigente = true;
-    setCargando(true);
+    // Si el menú ya está descargado, el cambio de sección es inmediato
+    setCargando(menuDescargado() === null);
     setError(null);
     obtenerMenu()
       .then((lista) => vigente && setMenu(lista.filter(estaDisponible))) // Las comidas pausadas no se muestran

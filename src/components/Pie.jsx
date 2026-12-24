@@ -16,7 +16,7 @@ function Pie() {
         <div className="pie__interior">
           <div>
             <div className="pie__marca">
-              <img src="/logoPau.jpeg" alt="" />
+              <img src="/fotos/logoPau-156.webp" alt="" loading="lazy" />
               <span>Paula Foods</span>
             </div>
             <p>Comida casera, hecha con amor, directo a tu casa, empresa o trabajo.</p>

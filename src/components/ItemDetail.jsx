@@ -1,13 +1,15 @@
 import { useParams, Link } from 'react-router-dom';
 import { useContext, useState, useEffect } from 'react';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore/lite';
 import { db } from '../assets/service/firebase';
 import { CartContext, MAX_POR_PLATO } from './CartContext';
 import { nombreCategoria } from '../utils/categorias';
 import { formatearPrecio, tienePrecio, estaDisponible, limpiarDescripcion } from '../utils/formato';
 import { obtenerFotos, imagenesParaMostrar } from '../utils/fotos';
+import { menuDescargado } from '../utils/menu';
 import { useSeo } from '../hooks/useSeo';
 import { Etiquetas } from './ItemListContainer';
+import Foto from './Foto';
 
 // Foto grande con flechas, deslizamiento en el celular y miniaturas abajo
 const Galeria = ({ imagenes, nombre }) => {
@@ -36,7 +38,7 @@ const Galeria = ({ imagenes, nombre }) => {
         onTouchStart={(e) => setInicioToque(e.touches[0].clientX)}
         onTouchEnd={alSoltar}
       >
-        <img className="detalle__foto" src={imagenes[indice]} alt={total > 1 ? `${nombre}, foto ${indice + 1} de ${total}` : nombre} />
+        <Foto className="detalle__foto" src={imagenes[indice]} sizes="(max-width: 900px) 100vw, 600px" fetchPriority="high" alt={total > 1 ? `${nombre}, foto ${indice + 1} de ${total}` : nombre} />
         {total > 1 && (
           <>
             <button type="button" className="galeria__flecha galeria__flecha--izq" onClick={() => ir(-1)} aria-label="Foto anterior">
@@ -62,7 +64,7 @@ const Galeria = ({ imagenes, nombre }) => {
               className={`galeria__miniatura ${i === indice ? 'galeria__miniatura--activa' : ''}`}
               onClick={() => setActual(i)}
             >
-              <img src={src} alt="" loading="lazy" />
+              <Foto src={src} sizes="76px" loading="lazy" />
             </button>
           ))}
         </div>
@@ -71,15 +73,18 @@ const Galeria = ({ imagenes, nombre }) => {
   );
 };
 
+// La comida, si el menú ya está descargado: al entrar desde el menú se muestra sin esperar
+const comidaDescargada = (id) => menuDescargado()?.find((p) => p.id === id) || null;
+
 const ItemDetail = () => {
   const { id } = useParams();
   const { addToCart, cantidadEnCarrito } = useContext(CartContext);
 
-  const [producto, setProducto] = useState(null);
+  const [producto, setProducto] = useState(() => comidaDescargada(id));
   const [cantidad, setCantidad] = useState(1);
-  const [estado, setEstado] = useState('cargando'); // cargando | listo | no-existe | error
+  const [estado, setEstado] = useState(producto ? 'listo' : 'cargando'); // cargando | listo | no-existe | error
   const [agregado, setAgregado] = useState(0);
-  const [imagenes, setImagenes] = useState([]);
+  const [imagenes, setImagenes] = useState(producto?.foto ? [producto.foto] : []);
 
   useSeo(
     producto?.nombre,
@@ -87,28 +92,43 @@ const ItemDetail = () => {
   );
 
   useEffect(() => {
+    let vigente = true;
+
+    const mostrar = (datos) => {
+      setProducto(datos);
+      setImagenes(datos.foto ? [datos.foto] : []);
+      setEstado('listo');
+      // La galería se carga después: la portada ya se muestra mientras tanto
+      obtenerFotos(datos.id)
+        .then((galeria) => vigente && setImagenes(imagenesParaMostrar(datos.foto, galeria)))
+        .catch(() => {});
+    };
+
     const obtenerProducto = async () => {
+      const descargada = comidaDescargada(id);
+      if (descargada) {
+        mostrar(descargada);
+        return;
+      }
       setEstado('cargando');
       try {
         const snap = await getDoc(doc(db, 'productos', id));
+        if (!vigente) return;
         if (snap.exists()) {
-          const datos = snap.data();
-          setProducto({ id: snap.id, ...datos });
-          setImagenes(datos.foto ? [datos.foto] : []);
-          setEstado('listo');
-          // La galería se carga después: la portada ya se muestra mientras tanto
-          obtenerFotos(snap.id)
-            .then((galeria) => setImagenes(imagenesParaMostrar(datos.foto, galeria)))
-            .catch(() => {});
+          mostrar({ id: snap.id, ...snap.data() });
         } else {
           setEstado('no-existe');
         }
       } catch (err) {
         console.error(err);
-        setEstado('error');
+        if (vigente) setEstado('error');
       }
     };
     obtenerProducto();
+
+    return () => {
+      vigente = false;
+    };
   }, [id]);
 
   if (estado === 'cargando') {

@@ -1,4 +1,4 @@
-import { collection, getDocs, orderBy, query } from 'firebase/firestore';
+import { collection, getDocs, orderBy, query } from 'firebase/firestore/lite';
 import { db } from '../assets/service/firebase';
 
 // Cada comida guarda su galería en productos/{id}/fotos: un documento por foto.
