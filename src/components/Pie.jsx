@@ -48,7 +48,11 @@ function Pie() {
           </div>
         </div>
 
-        <p className="pie__legal">© {new Date().getFullYear()} Paula Foods. Todos los derechos reservados.</p>
+        <div className="pie__legal">
+          <p>© {new Date().getFullYear()} Paula Foods. Todos los derechos reservados.</p>
+          {/* En la app instalada no hay barra de direcciones: este es el único camino al panel */}
+          <Link to="/admin" className="pie__admin">Administrar tienda</Link>
+        </div>
       </div>
     </footer>
   );

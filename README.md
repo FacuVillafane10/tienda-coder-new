@@ -33,7 +33,7 @@ Empezó como proyecto final del curso de React de Coderhouse y hoy lo usa un emp
 
 ## Panel de administración
 
-En `/admin`, con email y contraseña, se puede:
+Se entra por `/admin` o por el link **Administrar tienda** al pie de la página (el camino desde la app instalada, que no tiene barra de direcciones). Con email y contraseña, se puede:
 
 - Editar nombre, precio, descripción y categoría de cada comida.
 - Subir hasta **6 fotos** por comida (varias a la vez), ordenarlas y elegir cuál es la **portada**. El menú muestra la portada y el detalle muestra la galería completa.
