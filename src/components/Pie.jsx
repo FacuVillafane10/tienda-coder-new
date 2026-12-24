@@ -50,6 +50,12 @@ function Pie() {
 
         <div className="pie__legal">
           <p>© {new Date().getFullYear()} Paula Foods. Todos los derechos reservados.</p>
+          <p>
+            Sitio creado por{' '}
+            <a href="https://github.com/FacuVillafane10" target="_blank" rel="noopener noreferrer" className="pie__autor">
+              Facundo Villafañe
+            </a>
+          </p>
           {/* En la app instalada no hay barra de direcciones: este es el único camino al panel */}
           <Link to="/admin" className="pie__admin">Administrar tienda</Link>
         </div>

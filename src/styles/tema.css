@@ -1264,10 +1264,15 @@ img {
   margin: 0;
 }
 
-/* Alto cómodo para tocarlo con el dedo */
+/* Alto cómodo para tocarlos con el dedo */
+.pie__autor,
 .pie__admin {
   display: inline-block;
-  padding: 10px 12px;
+  padding: 10px 0;
+}
+
+.pie__autor {
+  text-decoration: underline;
 }
 
 /* ---------- Página de error ---------- */
